@@ -16,25 +16,36 @@
 
 package br.tec.ebz.polygon.connector.jumpserver;
 
+import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import jakarta.ws.rs.ProcessingException;
+import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.exceptions.ConnectionFailedException;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
+import org.identityconnectors.framework.common.objects.ObjectClass;
+import org.identityconnectors.framework.common.objects.OperationOptions;
+import org.identityconnectors.framework.common.objects.ResultsHandler;
+import org.identityconnectors.framework.common.objects.filter.Filter;
+import org.identityconnectors.framework.common.objects.filter.FilterTranslator;
 import org.identityconnectors.framework.spi.Configuration;
 import org.identityconnectors.framework.spi.ConnectorClass;
 import org.identityconnectors.framework.spi.PoolableConnector;
+import org.identityconnectors.framework.spi.operations.SearchOp;
 import org.identityconnectors.framework.spi.operations.TestOp;
 
 import java.nio.channels.UnresolvedAddressException;
+import java.util.List;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp {
+public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter> {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
     private JumpServerConfiguration configuration;
     private JumpServerConnection connection;
+
+    private UserOperations userOperations;
 
     @Override
     public Configuration getConfiguration() {
@@ -50,6 +61,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp {
             connection = new JumpServerConnection(this.configuration);
             connection.init();
             connection.setupServices();
+
+            userOperations = new UserOperations(connection.getUsersService(), this.configuration);
 
         } catch (UnresolvedAddressException e) {
             LOG.error("Could not connect to the Jump Server, reason: \"{0}\"", e.getMessage());
@@ -89,5 +102,29 @@ public class JumpServerConnector implements PoolableConnector, TestOp {
             throw new ConnectorException("Token is not valid.");
         }
         LOG.ok("Finishing method \"checkAlive\". Token is valid.");
+    }
+
+    @Override
+    public FilterTranslator<Filter> createFilterTranslator(ObjectClass objectClass, OperationOptions operationOptions) {
+        return new FilterTranslator<Filter>() {
+            @Override
+            public List<Filter> translate(Filter filter) {
+                return CollectionUtil.newList(filter);
+            }
+        };
+    }
+
+    @Override
+    public void executeQuery(ObjectClass objectClass, Filter filter, ResultsHandler resultsHandler, OperationOptions operationOptions) {
+        try {
+            if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
+                userOperations.search(filter, resultsHandler);
+            } else {
+                throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
+            }
+        } catch (Exception e) {
+            LOG.error("Could not search object, reason: {0}", e.getMessage());
+            throw e;
+        }
     }
 }
