@@ -151,7 +151,7 @@ public class APIConnection {
         }
 
         LOG.ok("Token was retrieved successfully.");
-        LOG.info("Token is valid until \"{0}\"", dateExpiredStr);
+        LOG.info("Token expired at \"{0}\"", dateExpiredStr);
 
     }
 
