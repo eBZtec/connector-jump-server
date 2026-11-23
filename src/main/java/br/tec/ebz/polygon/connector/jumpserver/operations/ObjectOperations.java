@@ -1,0 +1,45 @@
+package br.tec.ebz.polygon.connector.jumpserver.operations;
+
+import org.identityconnectors.common.security.GuardedString;
+import org.identityconnectors.framework.common.exceptions.InvalidAttributeValueException;
+import org.identityconnectors.framework.common.objects.Attribute;
+import org.identityconnectors.framework.common.objects.AttributeUtil;
+
+import java.util.Date;
+import java.util.List;
+
+public abstract class ObjectOperations {
+
+    public static <T> T getAttributeSingleValue(Attribute attr, Class<T> type) {
+        if (attr == null) {
+            return null;
+        }
+
+        if (String.class.equals(type)) {
+            return (T) AttributeUtil.getStringValue(attr);
+        } else if (Long.class.equals(type)) {
+            return (T) AttributeUtil.getLongValue(attr);
+        } else if (Integer.class.equals(type)) {
+            return (T) AttributeUtil.getIntegerValue(attr);
+        } else if (GuardedString.class.equals(type)) {
+            return (T) AttributeUtil.getGuardedStringValue(attr);
+        } else if (Boolean.class.equals(type)) {
+            return (T) AttributeUtil.getBooleanValue(attr);
+        } else if (List.class.equals(type)) {
+            return (T) attr.getValue();
+        } else if(Date.class.equals(type)) {
+            return (T) AttributeUtil.getDateValue(attr);
+        } else {
+            throw new InvalidAttributeValueException("Unknown value type " + type);
+        }
+    }
+
+    public static Boolean compareAttributeName(Attribute attr, String attrName) {
+        if (attr == null) {
+            return null;
+        }
+
+        return attr.getName().equalsIgnoreCase(attrName);
+
+    }
+}

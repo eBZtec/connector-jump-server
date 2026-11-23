@@ -5,6 +5,7 @@ import br.tec.ebz.polygon.connector.jumpserver.api.entities.JumpServerUser;
 import br.tec.ebz.polygon.connector.jumpserver.api.entities.PaginatedResponse;
 import br.tec.ebz.polygon.connector.jumpserver.api.entities.UserSearchParams;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
+import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.objects.*;
 import org.identityconnectors.framework.common.objects.filter.Filter;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public class UserOperations implements Operations {
+public class UserOperations extends ObjectOperations implements Operations {
     private static final Log LOG = Log.getLog(UserOperations.class);
 
     public static final String OBJECT_CLASS_NAME = "user";
@@ -47,8 +48,10 @@ public class UserOperations implements Operations {
         int offset = 0;
         List<JumpServerUser> users = new ArrayList<>();
         PaginatedResponse<JumpServerUser> usersResult;
+
         final UserSearchParams userSearchParams = new UserSearchParams();
         userSearchParams.setLimit(configuration.getLimit());
+        defineSearchQuery(filter, userSearchParams);
 
         do {
             userSearchParams.setOffset(offset);
@@ -66,5 +69,15 @@ public class UserOperations implements Operations {
     @Override
     public ObjectClassInfo schema() {
         return null;
+    }
+
+    public void defineSearchQuery(Filter filter, UserSearchParams userSearchParams) {
+        String q = JumpServerFilterTranslator.toQuery(filter);
+
+        if (JumpServerFilterTranslator.isFilterAttributeNameEqualTo(filter, Uid.NAME)) {
+            userSearchParams.setId(q);
+        } else {
+            userSearchParams.setQ(q);
+        }
     }
 }
