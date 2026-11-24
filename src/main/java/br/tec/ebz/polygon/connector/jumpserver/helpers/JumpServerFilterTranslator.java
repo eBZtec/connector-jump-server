@@ -39,14 +39,14 @@ public class JumpServerFilterTranslator {
 
     public static Boolean isFilterAttributeNameEqualTo(Filter filter, String attrName) {
         if (filter == null) {
-            return null;
+            return Boolean.FALSE;
         }
 
         if (filter instanceof EqualsFilter equalsFilter) {
             return ObjectOperations.compareAttributeName(equalsFilter.getAttribute(), attrName);
         }
 
-        return null;
+        return Boolean.FALSE;
     }
 
 
