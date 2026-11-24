@@ -1,4 +1,7 @@
 package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
-public record MfaLevel() {
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record MfaLevel(Integer value, String label) {
 }

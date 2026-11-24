@@ -1,4 +1,7 @@
 package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
-public record Source() {
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record Source(String value, String label) {
 }
