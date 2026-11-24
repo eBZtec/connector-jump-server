@@ -1,14 +1,19 @@
 package br.tec.ebz.polygon.connector.jumpserver.operations;
 
+import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.common.exceptions.InvalidAttributeValueException;
 import org.identityconnectors.framework.common.objects.Attribute;
+import org.identityconnectors.framework.common.objects.AttributeBuilder;
 import org.identityconnectors.framework.common.objects.AttributeUtil;
+import org.identityconnectors.framework.common.objects.ConnectorObjectBuilder;
 
+import java.util.Collection;
 import java.util.Date;
 import java.util.List;
 
 public abstract class ObjectOperations {
+    private static final Log LOG = Log.getLog(ObjectOperations.class);
 
     public static <T> T getAttributeSingleValue(Attribute attr, Class<T> type) {
         if (attr == null) {
@@ -41,5 +46,24 @@ public abstract class ObjectOperations {
 
         return attr.getName().equalsIgnoreCase(attrName);
 
+    }
+
+    protected void addAttribute(ConnectorObjectBuilder builder, String attrName, Object value) {
+        LOG.info("Processing attribute {0} with value(s) {1}", attrName, value);
+
+        if (value == null) {
+            return;
+        }
+
+        AttributeBuilder attributeBuilder = new AttributeBuilder();
+        attributeBuilder.setName(attrName);
+
+        if (value instanceof Collection) {
+            attributeBuilder.addValue((Collection<?>) value);
+        } else {
+            attributeBuilder.addValue(value);
+        }
+
+        builder.addAttribute(attributeBuilder.build());
     }
 }
