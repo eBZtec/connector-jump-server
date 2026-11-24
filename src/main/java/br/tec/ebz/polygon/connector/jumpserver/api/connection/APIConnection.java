@@ -38,6 +38,7 @@ public class APIConnection {
 
     private String token;
     private Date dateExpired;
+    private JsonMapper jsonMapper;
 
     public APIConnection(JumpServerConfiguration configuration) {
         this.configuration = configuration;
@@ -93,8 +94,8 @@ public class APIConnection {
         bean.setAddress(this.configuration.getBaseUrl());
 
         JacksonJsonProvider provider = new JacksonJsonProvider();
-        JsonMapper mapper = new JsonMapper();
-        provider.setMapper(mapper);
+        jsonMapper = new JsonMapper();
+        provider.setMapper(jsonMapper);
 
         bean.setProvider(provider);
         bean.getOutInterceptors().add(new BearerAuthInterceptor(getAccessToken()));
@@ -105,6 +106,10 @@ public class APIConnection {
         configureHttpConduit(config.getHttpConduit());
 
         return proxy;
+    }
+
+    public JsonMapper getJsonMapper() {
+        return jsonMapper;
     }
 
     public void fetchToken() {
@@ -151,7 +156,7 @@ public class APIConnection {
         }
 
         LOG.ok("Token was retrieved successfully.");
-        LOG.info("Token is valid until \"{0}\"", dateExpiredStr);
+        LOG.info("Token expired at \"{0}\"", dateExpiredStr);
 
     }
 

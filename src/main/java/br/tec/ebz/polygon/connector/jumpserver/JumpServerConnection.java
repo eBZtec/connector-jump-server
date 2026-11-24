@@ -17,6 +17,7 @@
 package br.tec.ebz.polygon.connector.jumpserver;
 
 import br.tec.ebz.polygon.connector.jumpserver.api.connection.APIConnection;
+import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
 import org.identityconnectors.common.logging.Log;
 
 import java.net.MalformedURLException;
@@ -25,6 +26,9 @@ public class JumpServerConnection extends APIConnection {
 
     private static final Log LOG = Log.getLog(JumpServerConnection.class);
 
+    private static final Class<UsersService> USERS_SERVICE_CLASS = UsersService.class;
+
+    private UsersService usersService;
 
     public JumpServerConnection(JumpServerConfiguration configuration) throws MalformedURLException {
         super(configuration);
@@ -35,7 +39,15 @@ public class JumpServerConnection extends APIConnection {
     }
 
     public void setupServices() {
-        LOG.ok("Initializing connector services...");
+        LOG.info("Initializing Jump Server services...");
+
+        usersService = setupClient(UsersService.class);
+
+        LOG.ok("Jump Server services initialized.");
+    }
+
+    public UsersService getUsersService() {
+        return usersService;
     }
 
     public void dispose() {

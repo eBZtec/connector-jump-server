@@ -28,6 +28,7 @@ public abstract class BaseTestConnection {
         configuration.setUsername("admin");
         configuration.setPassword(new GuardedString("eBZteste123...".toCharArray()));
         configuration.setIsTrustAllCertificates(true);
+        configuration.setLimit(2);
 
         return getTestConnection(configuration);
     }

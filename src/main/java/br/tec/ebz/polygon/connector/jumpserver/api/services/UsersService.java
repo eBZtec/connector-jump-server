@@ -1,0 +1,15 @@
+package br.tec.ebz.polygon.connector.jumpserver.api.services;
+
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.JumpServerUser;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.PaginatedResponse;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.UserSearchParams;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+@Path("/api/v1/users/users/")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public interface UsersService {
+    @GET
+    PaginatedResponse<JumpServerUser> search(@BeanParam UserSearchParams params);
+}
