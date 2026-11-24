@@ -62,7 +62,11 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
             connection.init();
             connection.setupServices();
 
-            userOperations = new UserOperations(connection.getUsersService(), this.configuration);
+            userOperations = new UserOperations(
+                    connection.getUsersService(),
+                    connection.getJsonMapper(),
+                    this.configuration
+            );
 
         } catch (UnresolvedAddressException e) {
             LOG.error("Could not connect to the Jump Server, reason: \"{0}\"", e.getMessage());
