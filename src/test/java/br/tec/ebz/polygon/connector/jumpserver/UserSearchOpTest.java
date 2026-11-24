@@ -45,11 +45,25 @@ public class UserSearchOpTest extends BaseTestConnection{
 
         ListResultHandler handler = new ListResultHandler();
 
-        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "abreu.lima");
+        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "lucas.vicente");
         EqualsFilter filter = new EqualsFilter(uid);
 
         facade.search(UserOperations.OBJECT_CLASS, filter, handler, null);
         List<ConnectorObject> objects = handler.getObjects();
         AssertJUnit.assertEquals(1, objects.size());
+    }
+
+    @Test(groups = "SearchUserTest", priority = 4)
+    public void shouldReturnAnEmptyListFotUserThatNotExists() {
+        ConnectorFacade facade = getTestConnection();
+
+        ListResultHandler handler = new ListResultHandler();
+
+        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "i.dont.exist");
+        EqualsFilter filter = new EqualsFilter(uid);
+
+        facade.search(UserOperations.OBJECT_CLASS, filter, handler, null);
+        List<ConnectorObject> objects = handler.getObjects();
+        AssertJUnit.assertEquals(0, objects.size());
     }
 }
