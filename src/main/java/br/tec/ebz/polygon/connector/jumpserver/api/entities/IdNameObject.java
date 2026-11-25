@@ -1,11 +1,15 @@
 package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
 import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class IdNameObject {
     private String id;
     private String name;
@@ -74,5 +78,11 @@ public class IdNameObject {
                 ", displayName='" + displayName + '\'' +
 
                 '}';
+    }
+
+    public static IdNameObject toObject(String json, JsonMapper mapper) {
+        if (json == null) return null;
+
+        return mapper.readValue(json, IdNameObject.class);
     }
 }

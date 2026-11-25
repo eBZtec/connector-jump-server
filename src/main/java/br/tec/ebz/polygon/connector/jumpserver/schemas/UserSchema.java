@@ -6,7 +6,7 @@ public interface UserSchema {
     String USERNAME = "username";
     String EMAIL = "email";
     String MFA_LEVEL= "mfa_level";
-    String SOURCE_LEVEL= "source_level";
+    String SOURCE= "source";
     String GROUPS = "groups";
     String SYSTEM_ROLES = "system_roles";
     String WECHAT = "wechat";
@@ -36,5 +36,4 @@ public interface UserSchema {
     String CREATED_BY = "created_by";
     String UPDATED_BY = "updated_by";
     String COMMENT = "comment";
-
 }
