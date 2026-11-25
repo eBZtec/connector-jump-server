@@ -3,11 +3,10 @@ package br.tec.ebz.polygon.connector.jumpserver;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import org.identityconnectors.framework.api.ConnectorFacade;
-import org.identityconnectors.framework.common.objects.Attribute;
-import org.identityconnectors.framework.common.objects.AttributeBuilder;
-import org.identityconnectors.framework.common.objects.ConnectorObject;
-import org.identityconnectors.framework.common.objects.Uid;
+import org.identityconnectors.framework.common.objects.*;
+import org.identityconnectors.framework.common.objects.filter.AndFilter;
 import org.identityconnectors.framework.common.objects.filter.EqualsFilter;
+import org.identityconnectors.framework.common.objects.filter.NotFilter;
 import org.testng.AssertJUnit;
 import org.testng.annotations.Test;
 
@@ -59,11 +58,41 @@ public class UserSearchOpTest extends BaseTestConnection{
 
         ListResultHandler handler = new ListResultHandler();
 
-        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "i.dont.exist");
+        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "bad.user");
         EqualsFilter filter = new EqualsFilter(uid);
 
         facade.search(UserOperations.OBJECT_CLASS, filter, handler, null);
         List<ConnectorObject> objects = handler.getObjects();
         AssertJUnit.assertEquals(0, objects.size());
+    }
+
+    @Test(groups = "SearchUserTest", priority = 5, expectedExceptions = UnsupportedOperationException.class)
+    public void shouldThrownUnsupportedOperationException() {
+        String objectClassName = "BAD_OBJECT_CLASS";
+        ObjectClass badObjectClass = new ObjectClass(objectClassName);
+
+        ConnectorFacade facade = getTestConnection();
+
+        ListResultHandler handler = new ListResultHandler();
+
+        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "bad.user");
+        EqualsFilter filter = new EqualsFilter(uid);
+
+        facade.search(badObjectClass, filter, handler, null);
+    }
+
+    @Test(groups = "SearchUserTest", priority = 6)
+    public void shouldReturnAllUserEvenIfTheFilterIsNotSupported() {
+        ConnectorFacade facade = getTestConnection();
+
+        ListResultHandler handler = new ListResultHandler();
+
+        Attribute uid = AttributeBuilder.build(UserSchema.NAME, "bad.user");
+        EqualsFilter filter = new EqualsFilter(uid);
+        NotFilter notFilter = new NotFilter(filter);
+
+        facade.search(UserOperations.OBJECT_CLASS, notFilter, handler, null);
+        List<ConnectorObject> objects = handler.getObjects();
+        AssertJUnit.assertFalse(objects.isEmpty());
     }
 }

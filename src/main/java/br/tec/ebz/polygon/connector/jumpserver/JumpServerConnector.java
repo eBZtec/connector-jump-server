@@ -16,6 +16,7 @@
 
 package br.tec.ebz.polygon.connector.jumpserver;
 
+import br.tec.ebz.polygon.connector.jumpserver.helpers.GenericErrorHandling;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import jakarta.ws.rs.ProcessingException;
 import org.identityconnectors.common.CollectionUtil;
@@ -68,17 +69,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
                     this.configuration
             );
 
-        } catch (UnresolvedAddressException e) {
-            LOG.error("Could not connect to the Jump Server, reason: \"{0}\"", e.getMessage());
-            throw new ConnectionFailedException(e.getMessage());
-        }
-        catch (ProcessingException e) {
-            LOG.error("Could not connect to the Jump Server, reason: \"{0}\"", e.getMessage());
-            throw new ConnectionFailedException("URL is not valid");
-        } catch (ConnectionFailedException e) {
-            throw e;
         }  catch (Exception e) {
-            throw new ConnectorException("Could not connect to services, reason: " + e.getMessage());
+            GenericErrorHandling.handler(e, "Could not connect to Jump Server, reason: " + e.getMessage());
         }
     }
 
@@ -128,7 +120,7 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
             }
         } catch (Exception e) {
             LOG.error("Could not search object, reason: {0}", e.getMessage());
-            throw e;
+            GenericErrorHandling.handler(e, "Could not search object, reason: " + e.getMessage());
         }
     }
 }
