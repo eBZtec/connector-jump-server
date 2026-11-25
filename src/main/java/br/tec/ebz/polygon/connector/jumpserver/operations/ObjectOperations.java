@@ -11,11 +11,16 @@ import org.identityconnectors.framework.common.objects.ConnectorObjectBuilder;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 public abstract class ObjectOperations {
     private static final Log LOG = Log.getLog(ObjectOperations.class);
 
-    public static <T> T getAttributeSingleValue(Attribute attr, Class<T> type) {
+    protected static <T> T getAttributeValue(String name, Class<T> type, Set<Attribute> attributes) {
+        LOG.ok("Processing attribute {0} of the type {1}", name, type.toString());
+
+        Attribute attr = AttributeUtil.find(name, attributes);
+
         if (attr == null) {
             return null;
         }

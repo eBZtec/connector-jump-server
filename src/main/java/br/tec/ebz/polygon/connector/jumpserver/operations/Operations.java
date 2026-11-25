@@ -17,4 +17,6 @@ public interface Operations<T> {
     ObjectClassInfo schema();
 
     ConnectorObject translate(T object);
+
+    T translate(Set<Attribute> attributes);
 }

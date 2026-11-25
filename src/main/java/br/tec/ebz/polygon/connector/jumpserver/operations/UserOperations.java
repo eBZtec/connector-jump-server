@@ -1,13 +1,14 @@
 package br.tec.ebz.polygon.connector.jumpserver.operations;
 
 import br.tec.ebz.polygon.connector.jumpserver.JumpServerConfiguration;
-import br.tec.ebz.polygon.connector.jumpserver.api.entities.JumpServerUser;
-import br.tec.ebz.polygon.connector.jumpserver.api.entities.PaginatedResponse;
-import br.tec.ebz.polygon.connector.jumpserver.api.entities.UserSearchParams;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
+import com.evolveum.polygon.common.GuardedStringAccessor;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import org.identityconnectors.common.logging.Log;
+import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.common.objects.*;
 import org.identityconnectors.framework.common.objects.filter.Filter;
 import tools.jackson.databind.json.JsonMapper;
@@ -34,7 +35,26 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
 
     @Override
     public Uid create(Set<Attribute> attributes) {
-        return null;
+        JumpServerUser user = translate(attributes);
+
+        JumpServerUser result = usersService.create(user);
+        LOG.ok("Created user \"{0}\" with id \"{1}\"", result.getUserName(), result.getId());
+
+        resetPassword(result.getId(), attributes);
+
+        return new Uid(result.getId());
+    }
+
+    private void resetPassword(String uid, Set<Attribute> attributes) {
+        GuardedString password = getAttributeValue(OperationalAttributes.PASSWORD_NAME, GuardedString.class, attributes);
+
+        if (password != null) {
+            GuardedStringAccessor accessor = new GuardedStringAccessor();
+            password.access(accessor);
+
+            usersService.resetPassword(uid, new ResetPasswordRequest(accessor.getClearString()));
+            LOG.ok("Password updated for user \"{0}\"", uid);
+        }
     }
 
     @Override
@@ -98,7 +118,7 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
         addAttribute(builder, Name.NAME, user.getUserName());
         addAttribute(builder, UserSchema.NAME, user.getName());
         addAttribute(builder, UserSchema.MFA_LEVEL, toJson(user.getMfaLevel()));
-        addAttribute(builder, UserSchema.SOURCE_LEVEL, toJson(user.getSource()));
+        addAttribute(builder, UserSchema.SOURCE, toJson(user.getSource()));
         addAttribute(builder, UserSchema.GROUPS, toJson(user.getGroups()));
         addAttribute(builder, UserSchema.EMAIL, user.getEmail());
         addAttribute(builder, UserSchema.SYSTEM_ROLES, toJson(user.getSystemRoles()));
@@ -131,6 +151,70 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
         addAttribute(builder, UserSchema.COMMENT, user.getComment());
 
         return builder.build();
+    }
+
+    @Override
+    public JumpServerUser translate(Set<Attribute> attributes) {
+        JumpServerUser user = new JumpServerUser();
+        user.setId(getAttributeValue(Uid.NAME, String.class, attributes));
+        user.setUserName(getAttributeValue(Name.NAME, String.class, attributes));
+        user.setName(getAttributeValue(UserSchema.NAME, String.class, attributes));
+        user.setEmail(getAttributeValue(UserSchema.MFA_LEVEL, String.class, attributes));
+        user.setEmail(getAttributeValue(UserSchema.EMAIL, String.class, attributes));
+        user.setWechat(getAttributeValue(UserSchema.WECHAT, String.class, attributes));
+        user.setPhone(
+                Phone.toObject(
+                        getAttributeValue(UserSchema.PHONE, String.class, attributes),
+                        jsonMapper
+                )
+        );
+        user.setMfaLevel(
+                MfaLevel.toObject(
+                        getAttributeValue(UserSchema.MFA_LEVEL, String.class, attributes),
+                        jsonMapper
+                )
+        );
+        user.setSource(
+                Source.toObject(
+                        getAttributeValue(UserSchema.SOURCE, String.class, attributes),
+                        jsonMapper
+                )
+        );
+        user.setUkeySn(getAttributeValue(UserSchema.UKEY_SN, String.class, attributes));
+        user.setGroups(
+                toList(
+                        getAttributeValue(UserSchema.GROUPS, List.class, attributes)
+                )
+        );
+        user.setSystemRoles(
+                toList(
+                        getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes)
+                )
+        );
+        user.setLabels(
+                toList(
+                        getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes)
+                )
+        );
+        user.setServiceAccount(getAttributeValue(UserSchema.IS_SERVICE_ACCOUNT, Boolean.class, attributes));
+        user.setActive(getAttributeValue(UserSchema.IS_ACTIVE, Boolean.class, attributes));
+        user.setNeedUpdatePassword(getAttributeValue(UserSchema.NEED_UPDATE_PASSWORD, Boolean.class, attributes));
+        user.setDateExpired(getAttributeValue(UserSchema.DATE_EXPIRED, String.class, attributes));
+        user.setComment(getAttributeValue(UserSchema.COMMENT, String.class, attributes));
+
+        return user;
+    }
+
+    private List<IdNameObject> toList(List<String> entries) {
+        if (entries == null) return new ArrayList<>();
+
+        List<IdNameObject> result = new ArrayList<>();
+
+        for (String entry: entries) {
+            result.add(IdNameObject.toObject(entry, jsonMapper));
+        }
+
+        return result;
     }
 
     private String toJson(Object object) {

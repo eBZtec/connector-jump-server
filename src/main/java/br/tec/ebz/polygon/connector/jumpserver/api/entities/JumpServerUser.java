@@ -1,6 +1,7 @@
 package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class JumpServerUser {
     private String id;
     private String name;
@@ -101,6 +103,7 @@ public class JumpServerUser {
 
     private String comment;
 
+    private String password;
 
     public String getId() {
         return id;
@@ -388,6 +391,14 @@ public class JumpServerUser {
 
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     @Override

@@ -23,25 +23,24 @@ import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.exceptions.ConnectionFailedException;
 import org.identityconnectors.framework.common.exceptions.ConnectorException;
-import org.identityconnectors.framework.common.objects.ObjectClass;
-import org.identityconnectors.framework.common.objects.OperationOptions;
-import org.identityconnectors.framework.common.objects.ResultsHandler;
-import org.identityconnectors.framework.common.objects.Uid;
+import org.identityconnectors.framework.common.objects.*;
 import org.identityconnectors.framework.common.objects.filter.Filter;
 import org.identityconnectors.framework.common.objects.filter.FilterTranslator;
 import org.identityconnectors.framework.spi.Configuration;
 import org.identityconnectors.framework.spi.ConnectorClass;
 import org.identityconnectors.framework.spi.PoolableConnector;
+import org.identityconnectors.framework.spi.operations.CreateOp;
 import org.identityconnectors.framework.spi.operations.DeleteOp;
 import org.identityconnectors.framework.spi.operations.SearchOp;
 import org.identityconnectors.framework.spi.operations.TestOp;
 
 import java.nio.channels.UnresolvedAddressException;
 import java.util.List;
+import java.util.Set;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp {
+public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
@@ -138,5 +137,21 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
             LOG.error("Could not delete object, reason: {0}", e.getMessage());
             GenericErrorHandling.handler(e, "Could not delete object, reason: " + e.getMessage());
         }
+    }
+
+    @Override
+    public Uid create(ObjectClass objectClass, Set<Attribute> set, OperationOptions operationOptions) {
+        Uid uid = null;
+        try {
+            if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
+                uid = userOperations.create(set);
+            } else {
+                throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
+            }
+        } catch (Exception e) {
+            LOG.error("Could not create object, reason: {0}", e.getMessage());
+            GenericErrorHandling.handler(e, "Could not create object, reason: " + e.getMessage());
+        }
+        return uid;
     }
 }
