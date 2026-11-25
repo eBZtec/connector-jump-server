@@ -12,4 +12,8 @@ import jakarta.ws.rs.core.MediaType;
 public interface UsersService {
     @GET
     PaginatedResponse<JumpServerUser> search(@BeanParam UserSearchParams params);
+
+    @DELETE
+    @Path("/{id}/")
+    void delete(@PathParam("id") String id);
 }

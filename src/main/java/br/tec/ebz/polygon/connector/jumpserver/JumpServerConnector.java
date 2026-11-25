@@ -26,11 +26,13 @@ import org.identityconnectors.framework.common.exceptions.ConnectorException;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.OperationOptions;
 import org.identityconnectors.framework.common.objects.ResultsHandler;
+import org.identityconnectors.framework.common.objects.Uid;
 import org.identityconnectors.framework.common.objects.filter.Filter;
 import org.identityconnectors.framework.common.objects.filter.FilterTranslator;
 import org.identityconnectors.framework.spi.Configuration;
 import org.identityconnectors.framework.spi.ConnectorClass;
 import org.identityconnectors.framework.spi.PoolableConnector;
+import org.identityconnectors.framework.spi.operations.DeleteOp;
 import org.identityconnectors.framework.spi.operations.SearchOp;
 import org.identityconnectors.framework.spi.operations.TestOp;
 
@@ -39,7 +41,7 @@ import java.util.List;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter> {
+public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
@@ -121,6 +123,20 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
         } catch (Exception e) {
             LOG.error("Could not search object, reason: {0}", e.getMessage());
             GenericErrorHandling.handler(e, "Could not search object, reason: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void delete(ObjectClass objectClass, Uid uid, OperationOptions operationOptions) {
+        try {
+            if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
+                userOperations.delete(uid);
+            } else {
+                throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
+            }
+        } catch (Exception e) {
+            LOG.error("Could not delete object, reason: {0}", e.getMessage());
+            GenericErrorHandling.handler(e, "Could not delete object, reason: " + e.getMessage());
         }
     }
 }
