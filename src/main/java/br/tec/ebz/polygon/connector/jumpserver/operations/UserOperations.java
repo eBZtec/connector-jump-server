@@ -44,7 +44,10 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
 
     @Override
     public void delete(Uid uid) {
+        String id = uid.getUidValue();
+        usersService.delete(id);
 
+        LOG.ok("User \"{0}\" deleted", id);
     }
 
     @Override
