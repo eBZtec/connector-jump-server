@@ -4,9 +4,9 @@ import br.tec.ebz.polygon.connector.jumpserver.JumpServerConfiguration;
 import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
+import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerUserTranslator;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import com.evolveum.polygon.common.GuardedStringAccessor;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.common.security.GuardedString;
 import org.identityconnectors.framework.common.objects.*;
@@ -111,114 +111,12 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
 
     @Override
     public ConnectorObject translate(JumpServerUser user) {
-        ConnectorObjectBuilder builder = new ConnectorObjectBuilder();
-        builder.setObjectClass(OBJECT_CLASS);
-
-        addAttribute(builder, Uid.NAME, user.getId());
-        addAttribute(builder, Name.NAME, user.getUserName());
-        addAttribute(builder, UserSchema.NAME, user.getName());
-        addAttribute(builder, UserSchema.MFA_LEVEL, toJson(user.getMfaLevel()));
-        addAttribute(builder, UserSchema.SOURCE, toJson(user.getSource()));
-        addAttribute(builder, UserSchema.GROUPS, toJson(user.getGroups()));
-        addAttribute(builder, UserSchema.EMAIL, user.getEmail());
-        addAttribute(builder, UserSchema.SYSTEM_ROLES, toJson(user.getSystemRoles()));
-        addAttribute(builder, UserSchema.WECHAT, user.getWechat());
-        addAttribute(builder, UserSchema.PHONE, toJson(user.getPhone()));
-        addAttribute(builder, UserSchema.UKEY_SN, user.getUkeySn());
-        addAttribute(builder, UserSchema.AVATAR_URL, user.getAvatarUrl());
-        addAttribute(builder, UserSchema.LABELS, toJson(user.getLabels()));
-        addAttribute(builder, UserSchema.IS_SUPERUSER, user.getSuperuser());
-        addAttribute(builder, UserSchema.IS_SERVICE_ACCOUNT, user.getServiceAccount());
-        addAttribute(builder, UserSchema.IS_VALID, user.getValid());
-        addAttribute(builder, UserSchema.IS_ACTIVE, user.getActive());
-        addAttribute(builder, UserSchema.IS_EXPIRED, user.getExpired());
-        addAttribute(builder, UserSchema.IS_OTP_SECRET_KEY_BOUND, user.getOtpSecretKeyBound());
-        addAttribute(builder, UserSchema.CAN_PUBLIC_KEY_AUTH, user.getCanPublicKeyAuth());
-        addAttribute(builder, UserSchema.CAN_UKEY_AUTH, user.getCanUkeyAuth());
-        addAttribute(builder, UserSchema.MFA_ENABLED, user.getMfaEnabled());
-        addAttribute(builder, UserSchema.NEED_UPDATE_PASSWORD, user.getNeedUpdatePassword());
-        addAttribute(builder, UserSchema.IS_FACE_CODE_SET, user.getFaceCodeSet());
-        addAttribute(builder, UserSchema.MFA_FORCE_ENABLED, user.getMfaForceEnabled());
-        addAttribute(builder, UserSchema.LOGIN_BLOCKED, user.getLoginBlocked());
-        addAttribute(builder, UserSchema.DATE_EXPIRED, user.getDateExpired());
-        addAttribute(builder, UserSchema.DATE_JOINED, user.getDateJoined());
-        addAttribute(builder, UserSchema.LAST_LOGIN, user.getLastLogin());
-        addAttribute(builder, UserSchema.DATE_UPDATED, user.getDateUpdated());
-        addAttribute(builder, UserSchema.DATE_API_KEY_LAST_USED, user.getDateApiKeyLastUsed());
-        addAttribute(builder, UserSchema.DATE_PASSWORD_LAST_UPDATED, user.getDatePasswordLastUpdated());
-        addAttribute(builder, UserSchema.CREATED_BY, user.getCreatedBy());
-        addAttribute(builder, UserSchema.UPDATED_BY, user.getUpdatedBy());
-        addAttribute(builder, UserSchema.COMMENT, user.getComment());
-
-        return builder.build();
+        return JumpServerUserTranslator.translate(user, OBJECT_CLASS, jsonMapper);
     }
 
     @Override
     public JumpServerUser translate(Set<Attribute> attributes) {
-        JumpServerUser user = new JumpServerUser();
-        user.setId(getAttributeValue(Uid.NAME, String.class, attributes));
-        user.setUserName(getAttributeValue(Name.NAME, String.class, attributes));
-        user.setName(getAttributeValue(UserSchema.NAME, String.class, attributes));
-        user.setEmail(getAttributeValue(UserSchema.MFA_LEVEL, String.class, attributes));
-        user.setEmail(getAttributeValue(UserSchema.EMAIL, String.class, attributes));
-        user.setWechat(getAttributeValue(UserSchema.WECHAT, String.class, attributes));
-        user.setPhone(
-                Phone.toObject(
-                        getAttributeValue(UserSchema.PHONE, String.class, attributes),
-                        jsonMapper
-                )
-        );
-        user.setMfaLevel(
-                MfaLevel.toObject(
-                        getAttributeValue(UserSchema.MFA_LEVEL, String.class, attributes),
-                        jsonMapper
-                )
-        );
-        user.setSource(
-                Source.toObject(
-                        getAttributeValue(UserSchema.SOURCE, String.class, attributes),
-                        jsonMapper
-                )
-        );
-        user.setUkeySn(getAttributeValue(UserSchema.UKEY_SN, String.class, attributes));
-        user.setGroups(
-                toList(
-                        getAttributeValue(UserSchema.GROUPS, List.class, attributes)
-                )
-        );
-        user.setSystemRoles(
-                toList(
-                        getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes)
-                )
-        );
-        user.setLabels(
-                toList(
-                        getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes)
-                )
-        );
-        user.setServiceAccount(getAttributeValue(UserSchema.IS_SERVICE_ACCOUNT, Boolean.class, attributes));
-        user.setActive(getAttributeValue(UserSchema.IS_ACTIVE, Boolean.class, attributes));
-        user.setNeedUpdatePassword(getAttributeValue(UserSchema.NEED_UPDATE_PASSWORD, Boolean.class, attributes));
-        user.setDateExpired(getAttributeValue(UserSchema.DATE_EXPIRED, String.class, attributes));
-        user.setComment(getAttributeValue(UserSchema.COMMENT, String.class, attributes));
-
-        return user;
-    }
-
-    private List<IdNameObject> toList(List<String> entries) {
-        if (entries == null) return new ArrayList<>();
-
-        List<IdNameObject> result = new ArrayList<>();
-
-        for (String entry: entries) {
-            result.add(IdNameObject.toObject(entry, jsonMapper));
-        }
-
-        return result;
-    }
-
-    private String toJson(Object object) {
-        return jsonMapper.writeValueAsString(object);
+        return JumpServerUserTranslator.translate(attributes, jsonMapper);
     }
 
     public void defineSearchQuery(Filter filter, UserSearchParams userSearchParams) {
