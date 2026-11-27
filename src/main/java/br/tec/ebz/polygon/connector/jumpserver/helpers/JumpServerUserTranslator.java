@@ -52,7 +52,7 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         );
         user.setLabels(
                 JumpServerUserTranslator.toList(
-                        getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes),
+                        getAttributeValue(UserSchema.LABELS, List.class, attributes),
                         jsonMapper
                 )
         );
@@ -95,14 +95,14 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         addAttribute(builder, UserSchema.NAME, user.getName());
         addAttribute(builder, UserSchema.MFA_LEVEL, toJson(user.getMfaLevel(), jsonMapper));
         addAttribute(builder, UserSchema.SOURCE, toJson(user.getSource(), jsonMapper));
-        addAttribute(builder, UserSchema.GROUPS, toJson(user.getGroups(), jsonMapper));
+        addAttribute(builder, UserSchema.GROUPS, toJsonList(user.getGroups(), jsonMapper));
         addAttribute(builder, UserSchema.EMAIL, user.getEmail());
-        addAttribute(builder, UserSchema.SYSTEM_ROLES, toJson(user.getSystemRoles(), jsonMapper));
+        addAttribute(builder, UserSchema.SYSTEM_ROLES, toJsonList(user.getSystemRoles(), jsonMapper));
         addAttribute(builder, UserSchema.WECHAT, user.getWechat());
         addAttribute(builder, UserSchema.PHONE, toJson(user.getPhone(), jsonMapper));
         addAttribute(builder, UserSchema.UKEY_SN, user.getUkeySn());
         addAttribute(builder, UserSchema.AVATAR_URL, user.getAvatarUrl());
-        addAttribute(builder, UserSchema.LABELS, toJson(user.getLabels(), jsonMapper));
+        addAttribute(builder, UserSchema.LABELS, toJsonList(user.getLabels(), jsonMapper));
         addAttribute(builder, UserSchema.IS_SUPERUSER, user.getSuperuser());
         addAttribute(builder, UserSchema.IS_SERVICE_ACCOUNT, user.getServiceAccount());
         addAttribute(builder, UserSchema.IS_VALID, user.getValid());
@@ -129,7 +129,19 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         return builder.build();
     }
 
+    private static List<String> toJsonList(List<IdNameObject> objects, JsonMapper mapper) {
+        List<String> result = new ArrayList<>();
+
+        for (IdNameObject idNameObject: objects) {
+            result.add(toJson(idNameObject, mapper));
+        }
+
+        return result;
+    }
+
     private static String toJson(Object object, JsonMapper jsonMapper) {
+        if (object == null) return null;
+
         return jsonMapper.writeValueAsString(object);
     }
 }
