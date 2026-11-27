@@ -19,4 +19,6 @@ public interface Operations<T> {
     ConnectorObject translate(T object);
 
     T translate(Set<Attribute> attributes);
+
+    T getByUid(Uid uid);
 }

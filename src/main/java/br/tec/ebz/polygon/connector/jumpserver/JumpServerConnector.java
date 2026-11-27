@@ -18,7 +18,6 @@ package br.tec.ebz.polygon.connector.jumpserver;
 
 import br.tec.ebz.polygon.connector.jumpserver.helpers.GenericErrorHandling;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
-import jakarta.ws.rs.ProcessingException;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.exceptions.ConnectionFailedException;
@@ -29,18 +28,13 @@ import org.identityconnectors.framework.common.objects.filter.FilterTranslator;
 import org.identityconnectors.framework.spi.Configuration;
 import org.identityconnectors.framework.spi.ConnectorClass;
 import org.identityconnectors.framework.spi.PoolableConnector;
-import org.identityconnectors.framework.spi.operations.CreateOp;
-import org.identityconnectors.framework.spi.operations.DeleteOp;
-import org.identityconnectors.framework.spi.operations.SearchOp;
-import org.identityconnectors.framework.spi.operations.TestOp;
+import org.identityconnectors.framework.spi.operations.*;
 
-import java.nio.channels.UnresolvedAddressException;
-import java.util.List;
 import java.util.Set;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp {
+public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp, UpdateDeltaOp {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
@@ -103,12 +97,7 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
 
     @Override
     public FilterTranslator<Filter> createFilterTranslator(ObjectClass objectClass, OperationOptions operationOptions) {
-        return new FilterTranslator<Filter>() {
-            @Override
-            public List<Filter> translate(Filter filter) {
-                return CollectionUtil.newList(filter);
-            }
-        };
+        return CollectionUtil::newList;
     }
 
     @Override
@@ -153,5 +142,20 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
             GenericErrorHandling.handler(e, "Could not create object, reason: " + e.getMessage());
         }
         return uid;
+    }
+
+    @Override
+    public Set<AttributeDelta> updateDelta(ObjectClass objectClass, Uid uid, Set<AttributeDelta> set, OperationOptions operationOptions) {
+        try {
+            if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
+                userOperations.update(uid, set);
+            } else {
+                throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
+            }
+        } catch (Exception e) {
+            LOG.error("Could not update object, reason: {0}", e.getMessage());
+            GenericErrorHandling.handler(e, "Could not update object, reason: " + e.getMessage());
+        }
+        return Set.of();
     }
 }
