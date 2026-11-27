@@ -59,6 +59,14 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
 
     @Override
     public Set<AttributeDelta> update(Uid uid, Set<AttributeDelta> attributeDeltas) {
+        JumpServerUser currentUser = getByUid(uid);
+        ConnectorObject currentUserObject = JumpServerUserTranslator.translate(currentUser, OBJECT_CLASS, jsonMapper);
+        Set<Attribute> userUpdatedAttributes = updateObjectAttributes(uid, attributeDeltas, currentUserObject);
+        JumpServerUser updatedUser = JumpServerUserTranslator.translate(userUpdatedAttributes, jsonMapper);
+
+        JumpServerUser updatedUserResult = usersService.update(uid.getUidValue(), updatedUser);
+
+        LOG.info("User {0} updated", updatedUserResult);
         return Set.of();
     }
 
@@ -117,6 +125,11 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
     @Override
     public JumpServerUser translate(Set<Attribute> attributes) {
         return JumpServerUserTranslator.translate(attributes, jsonMapper);
+    }
+
+    @Override
+    public JumpServerUser getByUid(Uid uid) {
+        return usersService.getById(uid.getUidValue());
     }
 
     public void defineSearchQuery(Filter filter, UserSearchParams userSearchParams) {
