@@ -25,4 +25,12 @@ public interface UsersService {
     @PUT
     @Path("/{id}/password/")
     void resetPassword(@PathParam("id") String id, ResetPasswordRequest request);
+
+    @GET
+    @Path("/{id}/")
+    JumpServerUser getById(@PathParam("id") String id);
+
+    @PUT
+    @Path("/{id}/")
+    JumpServerUser update(@PathParam("id") String id, JumpServerUser user);
 }
