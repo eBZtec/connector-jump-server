@@ -5,6 +5,7 @@ import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerUserTranslator;
+import br.tec.ebz.polygon.connector.jumpserver.schemas.UserObjectClass;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import com.evolveum.polygon.common.GuardedStringAccessor;
 import org.identityconnectors.common.logging.Log;
@@ -114,7 +115,7 @@ public class UserOperations extends ObjectOperations implements Operations<JumpS
 
     @Override
     public ObjectClassInfo schema() {
-        return null;
+        return new UserObjectClass(OBJECT_CLASS_NAME).schema();
     }
 
     @Override

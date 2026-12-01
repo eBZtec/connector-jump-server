@@ -34,7 +34,7 @@ import java.util.Set;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp, UpdateDeltaOp {
+public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp, UpdateDeltaOp, SchemaOp {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
@@ -157,5 +157,13 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
             GenericErrorHandling.handler(e, "Could not update object, reason: " + e.getMessage());
         }
         return Set.of();
+    }
+
+    @Override
+    public Schema schema() {
+        SchemaBuilder schemaBuilder = new SchemaBuilder(JumpServerConnector.class);
+        schemaBuilder.defineObjectClass(userOperations.schema());
+
+        return schemaBuilder.build();
     }
 }
