@@ -4,7 +4,6 @@ import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.objects.*;
-import org.identityconnectors.framework.common.objects.filter.AndFilter;
 import org.identityconnectors.framework.common.objects.filter.EqualsFilter;
 import org.identityconnectors.framework.common.objects.filter.NotFilter;
 import org.testng.AssertJUnit;
