@@ -23,7 +23,7 @@ public interface UserSchema {
     String CAN_PUBLIC_KEY_AUTH = "can_public_key_auth";
     String CAN_UKEY_AUTH = "can_ukey_auth";
     String MFA_ENABLED = "mfa_enabled";
-    String NEED_UPDATE_PASSWORD = "need_updated_update";
+    String NEED_UPDATE_PASSWORD = "need_update_password";
     String IS_FACE_CODE_SET = "is_face_code_set";
     String MFA_FORCE_ENABLED = "mfa_force_enabled";
     String LOGIN_BLOCKED = "login_blocked";

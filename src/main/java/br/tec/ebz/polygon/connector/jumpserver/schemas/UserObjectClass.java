@@ -80,6 +80,15 @@ public class UserObjectClass extends GenericObjectClassInfo{
 
         objectClassInfoBuilder.addAttributeInfo(
                 buildAttributeInfo(
+                        UserSchema.SOURCE,
+                        String.class,
+                        AttributeInfo.Subtypes.STRING_JSON,
+                        null
+                )
+        );
+
+        objectClassInfoBuilder.addAttributeInfo(
+                buildAttributeInfo(
                         UserSchema.GROUPS,
                         String.class,
                         AttributeInfo.Subtypes.STRING_JSON,
@@ -223,14 +232,6 @@ public class UserObjectClass extends GenericObjectClassInfo{
         objectClassInfoBuilder.addAttributeInfo(
                 buildAttributeInfo(
                         UserSchema.LOGIN_BLOCKED,
-                        Boolean.class,
-                        null
-                )
-        );
-
-        objectClassInfoBuilder.addAttributeInfo(
-                buildAttributeInfo(
-                        UserSchema.IS_VALID,
                         Boolean.class,
                         null
                 )
