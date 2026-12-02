@@ -1,11 +1,10 @@
-package br.tec.ebz.polygon.connector.jumpserver.api.entities;
+package br.tec.ebz.polygon.connector.jumpserver.api.valueobjects;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.List;
 import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)

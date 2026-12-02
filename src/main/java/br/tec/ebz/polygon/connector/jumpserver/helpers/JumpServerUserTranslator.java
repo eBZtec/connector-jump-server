@@ -1,6 +1,9 @@
 package br.tec.ebz.polygon.connector.jumpserver.helpers;
 
 import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.MfaLevel;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.Phone;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.Source;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import org.identityconnectors.framework.common.objects.*;
 import tools.jackson.databind.json.JsonMapper;

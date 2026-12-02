@@ -1,4 +1,4 @@
-package br.tec.ebz.polygon.connector.jumpserver.api.entities;
+package br.tec.ebz.polygon.connector.jumpserver.api.valueobjects;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import tools.jackson.databind.json.JsonMapper;

@@ -1,6 +1,6 @@
 package br.tec.ebz.polygon.connector.jumpserver.helpers;
 
-import br.tec.ebz.polygon.connector.jumpserver.api.entities.IdNameObject;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.IdNameObject;
 import br.tec.ebz.polygon.connector.jumpserver.operations.ObjectOperations;
 import tools.jackson.databind.json.JsonMapper;
 

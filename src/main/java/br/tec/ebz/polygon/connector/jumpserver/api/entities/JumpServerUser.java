@@ -1,5 +1,9 @@
 package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.IdNameObject;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.MfaLevel;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.Phone;
+import br.tec.ebz.polygon.connector.jumpserver.api.valueobjects.Source;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
