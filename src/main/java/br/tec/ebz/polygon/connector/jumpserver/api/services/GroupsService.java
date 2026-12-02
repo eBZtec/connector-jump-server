@@ -25,4 +25,8 @@ public interface GroupsService {
     @Path("/{id}/")
     void delete(@PathParam("id") String id);
 
+    @POST
+    @Path("")
+    JumpServerUserGroup create(JumpServerUserGroup userGroup);
+
 }

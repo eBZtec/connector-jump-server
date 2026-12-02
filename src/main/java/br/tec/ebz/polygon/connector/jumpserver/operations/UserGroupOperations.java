@@ -36,7 +36,12 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public Uid create(Set<Attribute> attributes) {
-        return null;
+        JumpServerUserGroup userGroup = translate(attributes);
+        JumpServerUserGroup userGroupCreated = groupsService.create(userGroup);
+
+        LOG.ok("User Group \"{0}\" - \"{1}\" created", userGroupCreated.getId(), userGroupCreated.getName());
+
+        return new Uid(userGroupCreated.getId());
     }
 
     @Override
@@ -86,7 +91,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public JumpServerUserGroup translate(Set<Attribute> attributes) {
-        return null;
+        return JumpServerUserGroupTranslator.translate(attributes, jsonMapper);
     }
 
     @Override

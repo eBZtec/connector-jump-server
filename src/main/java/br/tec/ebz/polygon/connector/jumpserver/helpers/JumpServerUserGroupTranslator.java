@@ -5,6 +5,9 @@ import br.tec.ebz.polygon.connector.jumpserver.schemas.UserGroupSchema;
 import org.identityconnectors.framework.common.objects.*;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.util.List;
+import java.util.Set;
+
 public abstract class JumpServerUserGroupTranslator extends ObjectTranslator {
     public static ConnectorObject translate(
             JumpServerUserGroup userGroup, ObjectClass objectClass, JsonMapper jsonMapper) {
@@ -23,5 +26,31 @@ public abstract class JumpServerUserGroupTranslator extends ObjectTranslator {
         addAttribute(builder, UserGroupSchema.CREATED_BY, userGroup.getCreatedBy());
 
         return builder.build();
+    }
+
+    public static JumpServerUserGroup translate(Set<Attribute> attributes, JsonMapper jsonMapper) {
+        JumpServerUserGroup userGroup = new JumpServerUserGroup();
+
+        userGroup.setId(getAttributeValue(Uid.NAME, String.class, attributes));
+        userGroup.setName(getAttributeValue(Name.NAME, String.class, attributes));
+        userGroup.setUsers(
+                toList(
+                        getAttributeValue(UserGroupSchema.USERS, List.class, attributes),
+                        jsonMapper
+                )
+        );
+        userGroup.setLabels(
+                toList(
+                        getAttributeValue(UserGroupSchema.LABELS, List.class, attributes),
+                        jsonMapper
+                )
+        );
+        userGroup.setOrgId(getAttributeValue(UserGroupSchema.ORG_ID, String.class, attributes));
+        userGroup.setOrgName(getAttributeValue(UserGroupSchema.ORG_NAME, String.class, attributes));
+        userGroup.setDateCreated(getAttributeValue(UserGroupSchema.DATE_CREATED, String.class, attributes));
+        userGroup.setComment(getAttributeValue(UserGroupSchema.COMMENT, String.class, attributes));
+        userGroup.setCreatedBy(getAttributeValue(UserGroupSchema.CREATED_BY, String.class, attributes));
+
+        return userGroup;
     }
 }
