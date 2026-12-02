@@ -128,6 +128,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
         try {
             if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
                 userOperations.delete(uid);
+            } else if (objectClass.is(UserGroupOperations.OBJECT_CLASS_NAME)) {
+                userGroupOperations.delete(uid);
             } else {
                 throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
             }
