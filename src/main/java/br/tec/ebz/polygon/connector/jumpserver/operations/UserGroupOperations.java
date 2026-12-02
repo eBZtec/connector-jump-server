@@ -46,7 +46,8 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public void delete(Uid uid) {
-
+        groupsService.delete(uid.getUidValue());
+        LOG.ok("Group \"{0}\" deleted", uid.getUidValue());
     }
 
     @Override

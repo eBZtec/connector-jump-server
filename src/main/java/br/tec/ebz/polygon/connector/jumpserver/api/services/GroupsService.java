@@ -21,4 +21,8 @@ public interface GroupsService {
     @Path("/{id}/")
     JumpServerUserGroup get(@PathParam("id") String id);
 
+    @DELETE
+    @Path("/{id}/")
+    void delete(@PathParam("id") String id);
+
 }
