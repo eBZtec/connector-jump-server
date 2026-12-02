@@ -103,7 +103,9 @@ public class UserObjectClass extends GenericObjectClassInfo{
                         String.class,
                         AttributeInfo.Subtypes.STRING_JSON,
                         null,
-                        AttributeInfo.Flags.MULTIVALUED
+                        AttributeInfo.Flags.MULTIVALUED,
+                        AttributeInfo.Flags.NOT_UPDATEABLE,
+                        AttributeInfo.Flags.NOT_CREATABLE
                 )
         );
 
