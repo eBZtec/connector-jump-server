@@ -17,6 +17,7 @@
 package br.tec.ebz.polygon.connector.jumpserver;
 
 import br.tec.ebz.polygon.connector.jumpserver.helpers.GenericErrorHandling;
+import br.tec.ebz.polygon.connector.jumpserver.operations.UserGroupOperations;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import org.identityconnectors.common.CollectionUtil;
 import org.identityconnectors.common.logging.Log;
@@ -42,6 +43,7 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
     private JumpServerConnection connection;
 
     private UserOperations userOperations;
+    private UserGroupOperations userGroupOperations;
 
     @Override
     public Configuration getConfiguration() {
@@ -56,12 +58,17 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
         try {
             connection = new JumpServerConnection(this.configuration);
             connection.init();
-            connection.setupServices();
 
             userOperations = new UserOperations(
                     connection.getUsersService(),
                     connection.getJsonMapper(),
                     this.configuration
+            );
+
+            userGroupOperations = new UserGroupOperations(
+                    connection.getGroupsService(),
+                    this.configuration,
+                    connection.getJsonMapper()
             );
 
         }  catch (Exception e) {
@@ -105,6 +112,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
         try {
             if (objectClass.is(UserOperations.OBJECT_CLASS_NAME)) {
                 userOperations.search(filter, resultsHandler);
+            } else if (objectClass.is(UserGroupOperations.OBJECT_CLASS_NAME)) {
+                userGroupOperations.search(filter, resultsHandler);
             } else {
                 throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
             }

@@ -1,0 +1,24 @@
+package br.tec.ebz.polygon.connector.jumpserver.api.services;
+
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.GroupSearchParams;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.JumpServerUserGroup;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.PaginatedResponse;
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+
+import java.util.List;
+
+@Path("/api/v1/users/groups/")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public interface GroupsService {
+
+    @GET
+    @Path("")
+    PaginatedResponse<JumpServerUserGroup> search(@BeanParam GroupSearchParams params);
+
+    @GET
+    @Path("/{id}/")
+    JumpServerUserGroup get(@PathParam("id") String id);
+
+}

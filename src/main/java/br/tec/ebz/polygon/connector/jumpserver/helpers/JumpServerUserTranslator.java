@@ -1,16 +1,14 @@
 package br.tec.ebz.polygon.connector.jumpserver.helpers;
 
 import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
-import br.tec.ebz.polygon.connector.jumpserver.operations.ObjectOperations;
 import br.tec.ebz.polygon.connector.jumpserver.schemas.UserSchema;
 import org.identityconnectors.framework.common.objects.*;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-public abstract class JumpServerUserTranslator extends ObjectOperations {
+public abstract class JumpServerUserTranslator extends ObjectTranslator {
     public static JumpServerUser translate(Set<Attribute> attributes, JsonMapper jsonMapper) {
         JumpServerUser user = new JumpServerUser();
         user.setId(getAttributeValue(Uid.NAME, String.class, attributes));
@@ -39,19 +37,19 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         );
         user.setUkeySn(getAttributeValue(UserSchema.UKEY_SN, String.class, attributes));
         user.setGroups(
-                JumpServerUserTranslator.toList(
+                toList(
                         getAttributeValue(UserSchema.GROUPS, List.class, attributes),
                         jsonMapper
                 )
         );
         user.setSystemRoles(
-                JumpServerUserTranslator.toList(
+                toList(
                         getAttributeValue(UserSchema.SYSTEM_ROLES, List.class, attributes),
                         jsonMapper
                 )
         );
         user.setLabels(
-                JumpServerUserTranslator.toList(
+                toList(
                         getAttributeValue(UserSchema.LABELS, List.class, attributes),
                         jsonMapper
                 )
@@ -72,18 +70,6 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         user.setComment(getAttributeValue(UserSchema.COMMENT, String.class, attributes));
 
         return user;
-    }
-
-    private static List<IdNameObject> toList(List<String> entries, JsonMapper jsonMapper) {
-        if (entries == null) return new ArrayList<>();
-
-        List<IdNameObject> result = new ArrayList<>();
-
-        for (String entry: entries) {
-            result.add(IdNameObject.toObject(entry, jsonMapper));
-        }
-
-        return result;
     }
 
     public static ConnectorObject translate(JumpServerUser user, ObjectClass objectClass, JsonMapper jsonMapper) {
@@ -127,21 +113,5 @@ public abstract class JumpServerUserTranslator extends ObjectOperations {
         addAttribute(builder, UserSchema.COMMENT, user.getComment());
 
         return builder.build();
-    }
-
-    private static List<String> toJsonList(List<IdNameObject> objects, JsonMapper mapper) {
-        List<String> result = new ArrayList<>();
-
-        for (IdNameObject idNameObject: objects) {
-            result.add(toJson(idNameObject, mapper));
-        }
-
-        return result;
-    }
-
-    private static String toJson(Object object, JsonMapper jsonMapper) {
-        if (object == null) return null;
-
-        return jsonMapper.writeValueAsString(object);
     }
 }

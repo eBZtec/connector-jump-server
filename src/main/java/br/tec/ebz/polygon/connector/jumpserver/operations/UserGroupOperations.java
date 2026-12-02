@@ -1,0 +1,128 @@
+package br.tec.ebz.polygon.connector.jumpserver.operations;
+
+import br.tec.ebz.polygon.connector.jumpserver.JumpServerConfiguration;
+import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
+import br.tec.ebz.polygon.connector.jumpserver.api.services.GroupsService;
+import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
+import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerUserGroupTranslator;
+import org.identityconnectors.common.logging.Log;
+import org.identityconnectors.framework.common.objects.*;
+import org.identityconnectors.framework.common.objects.filter.Filter;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+public class UserGroupOperations extends ObjectOperations implements Operations<JumpServerUserGroup> {
+    private static final Log LOG = Log.getLog(UserGroupOperations.class);
+
+    public static final String OBJECT_CLASS_NAME = "UserGroup";
+    public static final ObjectClass OBJECT_CLASS = new ObjectClass(OBJECT_CLASS_NAME);
+
+    private final GroupsService groupsService;
+    private final JumpServerConfiguration configuration;
+    private final JsonMapper jsonMapper;
+
+    public UserGroupOperations(
+            GroupsService groupsService,
+            JumpServerConfiguration configuration,
+            JsonMapper jsonMapper
+    ) {
+        this.groupsService = groupsService;
+        this.configuration = configuration;
+        this.jsonMapper = jsonMapper;
+    }
+
+    @Override
+    public Uid create(Set<Attribute> attributes) {
+        return null;
+    }
+
+    @Override
+    public Set<AttributeDelta> update(Uid uid, Set<AttributeDelta> attributeDeltas) {
+        return Set.of();
+    }
+
+    @Override
+    public void delete(Uid uid) {
+
+    }
+
+    @Override
+    public void search(Filter filter, ResultsHandler resultsHandler) {
+        if (!JumpServerFilterTranslator.isFilterAttributeNameEqualTo(filter, Uid.NAME)) {
+            List<JumpServerUserGroup> groups = list(filter);
+
+            for (JumpServerUserGroup group : groups) {
+                ConnectorObject connectorObject = translate(group);
+                if (resultsHandler.handle(connectorObject)) {
+                    LOG.ok("User \"{0}\" processed", group.getName());
+                }
+            }
+        } else {
+            String id = JumpServerFilterTranslator.toQuery(filter);
+            JumpServerUserGroup group = groupsService.get(id);
+
+            if (group != null) {
+                ConnectorObject connectorObject = translate(group);
+                if (resultsHandler.handle(connectorObject)) {
+                    LOG.ok("User \"{0}\" processed", group.getName());
+                }
+            }
+        }
+    }
+
+    @Override
+    public ObjectClassInfo schema() {
+        return null;
+    }
+
+    @Override
+    public ConnectorObject translate(JumpServerUserGroup object) {
+        return JumpServerUserGroupTranslator.translate(object, OBJECT_CLASS, jsonMapper);
+    }
+
+    @Override
+    public JumpServerUserGroup translate(Set<Attribute> attributes) {
+        return null;
+    }
+
+    @Override
+    public JumpServerUserGroup getByUid(Uid uid) {
+        return null;
+    }
+
+    private List<JumpServerUserGroup> list(Filter filter) {
+        int offset = 0;
+        List<JumpServerUserGroup> groups = new ArrayList<>();
+        PaginatedResponse<JumpServerUserGroup> groupsResult;
+
+        final GroupSearchParams groupSearchParams = new GroupSearchParams();
+        groupSearchParams.setLimit(configuration.getLimit());
+        defineSearchQuery(filter, groupSearchParams);
+
+        do {
+            groupSearchParams.setOffset(offset);
+
+            groupsResult = groupsService.search(groupSearchParams);
+            groups.addAll(groupsResult.getResults());
+
+            offset = offset + configuration.getLimit();
+
+        } while (groupsResult.getNext() != null);
+
+        LOG.ok("Found \"{0}\" users", groups.size());
+        return groups;
+    }
+
+    private void defineSearchQuery(Filter filter, GroupSearchParams params) {
+        String q = JumpServerFilterTranslator.toQuery(filter);
+
+        if (JumpServerFilterTranslator.isFilterAttributeNameEqualTo(filter, Name.NAME)) {
+            params.setName(q);
+        } else {
+            params.setQ(q);
+        }
+    }
+}
