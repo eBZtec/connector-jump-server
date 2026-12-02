@@ -46,6 +46,15 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public Set<AttributeDelta> update(Uid uid, Set<AttributeDelta> attributeDeltas) {
+        JumpServerUserGroup currentUserGroup = getByUid(uid);
+        ConnectorObject currentUserGroupObject = JumpServerUserGroupTranslator.translate(
+                currentUserGroup, OBJECT_CLASS, jsonMapper);
+        Set<Attribute> userGroupUpdatedAttributes = updateObjectAttributes(uid, attributeDeltas, currentUserGroupObject);
+        JumpServerUserGroup userGroupUpdated = JumpServerUserGroupTranslator.translate(userGroupUpdatedAttributes, jsonMapper);
+
+        JumpServerUserGroup updatedUserGroup = groupsService.update(userGroupUpdated);
+
+        LOG.ok("User Group \"{0}\" updated", updatedUserGroup.getId());
         return Set.of();
     }
 
@@ -96,7 +105,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public JumpServerUserGroup getByUid(Uid uid) {
-        return null;
+        return groupsService.get(uid.getUidValue());
     }
 
     private List<JumpServerUserGroup> list(Filter filter) {
@@ -118,7 +127,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
         } while (groupsResult.getNext() != null);
 
-        LOG.ok("Found \"{0}\" users", groups.size());
+        LOG.ok("Found \"{0}\" user groups", groups.size());
         return groups;
     }
 
