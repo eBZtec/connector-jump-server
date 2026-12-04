@@ -72,7 +72,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
             for (JumpServerUserGroup group : groups) {
                 ConnectorObject connectorObject = translate(group);
                 if (resultsHandler.handle(connectorObject)) {
-                    LOG.ok("User \"{0}\" processed", group.getName());
+                    LOG.ok("User group \"{0}\" processed", group.getName());
                 }
             }
         } else {
@@ -82,7 +82,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
             if (group != null) {
                 ConnectorObject connectorObject = translate(group);
                 if (resultsHandler.handle(connectorObject)) {
-                    LOG.ok("User \"{0}\" processed", group.getName());
+                    LOG.ok("User group \"{0}\" processed", group.getName());
                 }
             }
         }
@@ -113,14 +113,14 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
         List<JumpServerUserGroup> groups = new ArrayList<>();
         PaginatedResponse<JumpServerUserGroup> groupsResult;
 
-        final GroupSearchParams groupSearchParams = new GroupSearchParams();
-        groupSearchParams.setLimit(configuration.getLimit());
-        defineSearchQuery(filter, groupSearchParams);
+        final NameSearchParams nameSearchParams = new NameSearchParams();
+        nameSearchParams.setLimit(configuration.getLimit());
+        defineSearchQuery(filter, nameSearchParams);
 
         do {
-            groupSearchParams.setOffset(offset);
+            nameSearchParams.setOffset(offset);
 
-            groupsResult = groupsService.search(groupSearchParams);
+            groupsResult = groupsService.search(nameSearchParams);
             groups.addAll(groupsResult.getResults());
 
             offset = offset + configuration.getLimit();
@@ -131,7 +131,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
         return groups;
     }
 
-    private void defineSearchQuery(Filter filter, GroupSearchParams params) {
+    private void defineSearchQuery(Filter filter, NameSearchParams params) {
         String q = JumpServerFilterTranslator.toQuery(filter);
 
         if (JumpServerFilterTranslator.isFilterAttributeNameEqualTo(filter, Name.NAME)) {

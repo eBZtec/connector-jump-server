@@ -2,7 +2,7 @@ package br.tec.ebz.polygon.connector.jumpserver.api.entities;
 
 import jakarta.ws.rs.QueryParam;
 
-public class GroupSearchParams extends SearchParams{
+public class NameSearchParams extends SearchParams{
 
     @QueryParam("name")
     private String name;

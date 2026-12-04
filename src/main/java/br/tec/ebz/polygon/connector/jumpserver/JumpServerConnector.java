@@ -17,6 +17,7 @@
 package br.tec.ebz.polygon.connector.jumpserver;
 
 import br.tec.ebz.polygon.connector.jumpserver.helpers.GenericErrorHandling;
+import br.tec.ebz.polygon.connector.jumpserver.operations.OrgOperations;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserGroupOperations;
 import br.tec.ebz.polygon.connector.jumpserver.operations.UserOperations;
 import org.identityconnectors.common.CollectionUtil;
@@ -35,7 +36,8 @@ import java.util.Set;
 
 
 @ConnectorClass(displayNameKey = "jumpserver.connector.display", configurationClass = JumpServerConfiguration.class)
-public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp, UpdateDeltaOp, SchemaOp {
+public class JumpServerConnector implements
+        PoolableConnector, TestOp, SearchOp<Filter>, DeleteOp, CreateOp, UpdateDeltaOp, SchemaOp {
 
     private static final Log LOG = Log.getLog(JumpServerConnector.class);
 
@@ -44,6 +46,7 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
 
     private UserOperations userOperations;
     private UserGroupOperations userGroupOperations;
+    private OrgOperations orgOperations;
 
     @Override
     public Configuration getConfiguration() {
@@ -69,6 +72,11 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
                     connection.getGroupsService(),
                     this.configuration,
                     connection.getJsonMapper()
+            );
+
+            orgOperations = new OrgOperations(
+                    this.configuration,
+                    connection.getOrgsService()
             );
 
         }  catch (Exception e) {
@@ -114,6 +122,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
                 userOperations.search(filter, resultsHandler);
             } else if (objectClass.is(UserGroupOperations.OBJECT_CLASS_NAME)) {
                 userGroupOperations.search(filter, resultsHandler);
+            } else if (objectClass.is(OrgOperations.OBJECT_CLASS_NAME)) {
+                orgOperations.search(filter, resultsHandler);
             } else {
                 throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
             }
@@ -130,6 +140,8 @@ public class JumpServerConnector implements PoolableConnector, TestOp, SearchOp<
                 userOperations.delete(uid);
             } else if (objectClass.is(UserGroupOperations.OBJECT_CLASS_NAME)) {
                 userGroupOperations.delete(uid);
+            } else if (objectClass.is(OrgOperations.OBJECT_CLASS_NAME)) {
+                orgOperations.delete(uid);
             } else {
                 throw new UnsupportedOperationException("Object class \"" + objectClass.getObjectClassValue() + "\" is not supported.");
             }
