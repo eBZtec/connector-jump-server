@@ -1,6 +1,8 @@
 package br.tec.ebz.polygon.connector.jumpserver.schemas;
 
 public interface OrgSchema {
+    String ID = "id";
+    String NAME = "name";
     String RESOURCE_STATISTICS = "resource_statistics";
     String USERS_AMOUNT = RESOURCE_STATISTICS + ".users_amount";
     String GROUPS_AMOUNT = RESOURCE_STATISTICS + ".groups_amount";

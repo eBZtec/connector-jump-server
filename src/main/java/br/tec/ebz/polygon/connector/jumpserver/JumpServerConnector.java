@@ -189,7 +189,9 @@ public class JumpServerConnector implements
     @Override
     public Schema schema() {
         SchemaBuilder schemaBuilder = new SchemaBuilder(JumpServerConnector.class);
+
         schemaBuilder.defineObjectClass(userOperations.schema());
+        schemaBuilder.defineObjectClass(orgOperations.schema());
 
         return schemaBuilder.build();
     }

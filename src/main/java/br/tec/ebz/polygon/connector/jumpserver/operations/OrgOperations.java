@@ -7,6 +7,7 @@ import br.tec.ebz.polygon.connector.jumpserver.api.entities.PaginatedResponse;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.OrgsService;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerOrgTranslator;
+import br.tec.ebz.polygon.connector.jumpserver.schemas.OrgObjectClass;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.objects.*;
 import org.identityconnectors.framework.common.objects.filter.Filter;
@@ -71,7 +72,7 @@ public class OrgOperations extends ObjectOperations implements Operations<JumpSe
 
     @Override
     public ObjectClassInfo schema() {
-        return null;
+        return new OrgObjectClass(OBJECT_CLASS_NAME).schema();
     }
 
     @Override
