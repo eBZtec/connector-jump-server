@@ -1,6 +1,8 @@
 package br.tec.ebz.polygon.connector.jumpserver.schemas;
 
 public interface UserGroupSchema {
+    String ID = "id";
+    String NAME = "name";
     String USERS = "users";
     String LABELS = "labels";
     String ORG_ID = "org_id";

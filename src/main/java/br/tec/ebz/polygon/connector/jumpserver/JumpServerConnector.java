@@ -191,6 +191,7 @@ public class JumpServerConnector implements
         SchemaBuilder schemaBuilder = new SchemaBuilder(JumpServerConnector.class);
 
         schemaBuilder.defineObjectClass(userOperations.schema());
+        schemaBuilder.defineObjectClass(userGroupOperations.schema());
         schemaBuilder.defineObjectClass(orgOperations.schema());
 
         return schemaBuilder.build();

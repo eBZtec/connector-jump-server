@@ -5,6 +5,7 @@ import br.tec.ebz.polygon.connector.jumpserver.api.entities.*;
 import br.tec.ebz.polygon.connector.jumpserver.api.services.GroupsService;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerFilterTranslator;
 import br.tec.ebz.polygon.connector.jumpserver.helpers.JumpServerUserGroupTranslator;
+import br.tec.ebz.polygon.connector.jumpserver.schemas.UserGroupObjectClass;
 import org.identityconnectors.common.logging.Log;
 import org.identityconnectors.framework.common.objects.*;
 import org.identityconnectors.framework.common.objects.filter.Filter;
@@ -90,7 +91,7 @@ public class UserGroupOperations extends ObjectOperations implements Operations<
 
     @Override
     public ObjectClassInfo schema() {
-        return null;
+        return new UserGroupObjectClass(OBJECT_CLASS_NAME).schema();
     }
 
     @Override
