@@ -1,0 +1,331 @@
+<resource xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+          xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+          xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+          xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+          xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+          xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="846eb8a6-3f39-466d-affc-f7b89acab369">
+    <name>Jump Server Example</name>
+    <lifecycleState>active</lifecycleState>
+    <connectorRef type="c:ConnectorType">
+        <filter>
+            <q:text>connectorType = 'br.tec.ebz.polygon.connector.jumpserver.JumpServerConnector' and connectorVersion =
+                '1.0.2' and available = true
+            </q:text>
+        </filter>
+    </connectorRef>
+    <connectorConfiguration xmlns:icfc="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/connector-schema-3">
+        <icfc:configurationProperties
+                xmlns:cfg="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/br.tec.ebz.polygon.connector.connector-jump-server/br.tec.ebz.polygon.connector.jumpserver.JumpServerConnector">
+            <cfg:baseUrl
+                    xmlns="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/bundle/br.tec.ebz.polygon.connector.connector-jump-server/br.tec.ebz.polygon.connector.jumpserver.JumpServerConnector"
+                    xmlns:s="http://midpoint.evolveum.com/xml/ns/public/model/scripting-3">https://jumpserver.example
+            </cfg:baseUrl>
+            <cfg:username>admin</cfg:username>
+            <cfg:isTrustAllCertificates>true</cfg:isTrustAllCertificates>
+        </icfc:configurationProperties>
+    </connectorConfiguration>
+    <schema>
+        <generationConstraints>
+            <generateObjectClass>ri:UserGroup</generateObjectClass>
+            <generateObjectClass>ri:user</generateObjectClass>
+            <generateObjectClass>ri:org</generateObjectClass>
+        </generationConstraints>
+    </schema>
+    <schemaHandling>
+        <objectType id="4">
+            <kind>entitlement</kind>
+            <intent>group</intent>
+            <displayName>PAM Group</displayName>
+            <default>true</default>
+            <delineation>
+                <objectClass>ri:UserGroup</objectClass>
+            </delineation>
+            <focus>
+                <type>c:RoleType</type>
+                <archetypeRef oid="c3c4f2a5-0410-40dc-9762-0264c84bcd63" relation="org:default" type="c:ArchetypeType"/>
+            </focus>
+            <attribute id="29">
+                <ref>ri:name</ref>
+                <inbound id="30">
+                    <name>inbound-name-name</name>
+                    <strength>strong</strength>
+                    <expression>
+                        <script>
+                            <code>"pam:" + input</code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>name</path>
+                    </target>
+                </inbound>
+                <inbound id="31">
+                    <name>inbound-name-displayName</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>displayName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute id="32">
+                <ref>ri:id</ref>
+                <inbound id="33">
+                    <name>inbound-id-identifier</name>
+                    <strength>weak</strength>
+                    <target>
+                        <path>identifier</path>
+                    </target>
+                    <use>all</use>
+                </inbound>
+            </attribute>
+            <attribute id="34">
+                <ref>ri:comment</ref>
+                <inbound id="35">
+                    <name>inbound-comment-description</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>description</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <correlation>
+                <correlators>
+                    <items id="36">
+                        <name>correlation-id-identifier</name>
+                        <enabled>true</enabled>
+                        <item id="37">
+                            <ref>identifier</ref>
+                        </item>
+                    </items>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <reaction id="25">
+                    <name>unmatched-create-focus</name>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <addFocus id="26"/>
+                    </actions>
+                </reaction>
+                <reaction id="27">
+                    <name>linked-sync</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize id="28"/>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+        <objectType id="5">
+            <kind>generic</kind>
+            <intent>org</intent>
+            <displayName>PAM Org</displayName>
+            <default>true</default>
+            <delineation>
+                <objectClass>ri:org</objectClass>
+            </delineation>
+            <focus>
+                <type>c:OrgType</type>
+                <archetypeRef oid="7992292c-122b-4039-9a97-737454ea5c90" relation="org:default" type="c:ArchetypeType"/>
+            </focus>
+        </objectType>
+        <objectType id="6">
+            <kind>account</kind>
+            <intent>default</intent>
+            <displayName>PAM User</displayName>
+            <default>true</default>
+            <delineation>
+                <objectClass>ri:user</objectClass>
+            </delineation>
+            <focus>
+                <type>c:UserType</type>
+                <archetypeRef oid="a9d825d4-3ef5-4c03-be89-b9c0129e5207" relation="org:default" type="c:ArchetypeType"/>
+            </focus>
+            <attribute id="11">
+                <ref>ri:username</ref>
+                <outbound>
+                    <name>outbound-name-username</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>name</path>
+                    </source>
+                </outbound>
+                <inbound id="12">
+                    <name>inbond-username-name</name>
+                    <strength>weak</strength>
+                    <target>
+                        <path>name</path>
+                    </target>
+                    <use>all</use>
+                </inbound>
+            </attribute>
+            <attribute id="13">
+                <ref>ri:name</ref>
+                <outbound>
+                    <name>outbound-fullName-name</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>fullName</path>
+                    </source>
+                </outbound>
+                <inbound id="14">
+                    <name>inbound-name-fullname</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>fullName</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute id="15">
+                <ref>ri:email</ref>
+                <outbound>
+                    <name>oubound-emailAddress-email</name>
+                    <strength>strong</strength>
+                    <source>
+                        <path>emailAddress</path>
+                    </source>
+                </outbound>
+                <inbound id="16">
+                    <name>inbound-email-emailAddress</name>
+                    <strength>strong</strength>
+                    <target>
+                        <path>emailAddress</path>
+                    </target>
+                </inbound>
+            </attribute>
+            <attribute id="38">
+                <ref>ri:groups</ref>
+                <inbound id="39">
+                    <name>inbound-groups-adssignment</name>
+                    <lifecycleState>draft</lifecycleState>
+                    <strength>strong</strength>
+                    <channel>
+                        <_value>http://midpoint.evolveum.com/xml/ns/public/provisioning/channels-3#reconciliation
+                        </_value>
+                    </channel>
+                    <expression>
+                        <script>
+                            <code>
+                                import groovy.json.JsonSlurper
+                                import javax.xml.namespace.QName;
+                                import com.evolveum.midpoint.xml.ns._public.common.common_3.*
+                                import com.evolveum.midpoint.prism.*
+                                import com.evolveum.midpoint.prism.polystring.PolyString
+
+                                if (input == null) return null;
+
+                                def slurper = new JsonSlurper()
+                                def groupObj = slurper.parseText(input)
+                                def groupId = groupObj.id
+
+                                def prepared = midpoint.preparedQueryFor(RoleType.class, "identifier = ?")
+                                def query = prepared.bind(groupId)
+                                def roles = midpoint.searchObjects(query)
+
+                                role = !roles.empty ? roles.get(0) : null
+
+                                if (role == null) return null
+
+                                a = new AssignmentType()
+                                roleRef = new ObjectReferenceType()
+                                roleRef.oid = role.oid
+                                roleRef.type = RoleType.COMPLEX_TYPE
+                                a.targetRef = roleRef
+
+                                return a
+                            </code>
+                        </script>
+                    </expression>
+                    <target>
+                        <path>assignment</path>
+                        <set>
+                            <condition>
+                                <script>
+                                    <code><![CDATA[
+                                        import com.evolveum.midpoint.xml.ns._public.common.common_3.FocusType;
+
+                                        return input.targetRef != null && midpoint.getObject(FocusType.class, input.targetRef.oid)?.name?.toString()?.startsWith("pam:")
+                                    ]]></code>
+                                </script>
+                            </condition>
+                        </set>
+                    </target>
+                    <use>synchronization</use>
+                </inbound>
+            </attribute>
+            <activation>
+                <administrativeStatus>
+                    <outbound id="41">
+                        <name>outbound-administrative-status</name>
+                        <strength>strong</strength>
+                    </outbound>
+                    <inbound id="24">
+                        <name>inbound-administrative-status</name>
+                        <strength>strong</strength>
+                    </inbound>
+                </administrativeStatus>
+            </activation>
+            <credentials>
+                <password>
+                    <outbound id="40">
+                        <name>outbount-credentials</name>
+                        <strength>strong</strength>
+                    </outbound>
+                </password>
+            </credentials>
+            <configuredCapabilities xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+                <cap:activation>
+                    <cap:status>
+                        <cap:attribute>is_active</cap:attribute>
+                        <cap:enableValue>
+                        </cap:enableValue>
+                        <cap:disableValue>
+                        </cap:disableValue>
+                    </cap:status>
+                </cap:activation>
+            </configuredCapabilities>
+            <correlation>
+                <correlators>
+                    <items id="17">
+                        <name>correlation-name-username</name>
+                        <enabled>true</enabled>
+                        <item id="18">
+                            <ref>name</ref>
+                        </item>
+                    </items>
+                </correlators>
+            </correlation>
+            <synchronization>
+                <reaction id="7">
+                    <name>sync-unmatched-createFocus</name>
+                    <situation>unmatched</situation>
+                    <actions>
+                        <addFocus id="8"/>
+                    </actions>
+                </reaction>
+                <reaction id="9">
+                    <name>sync-linked-sync</name>
+                    <situation>linked</situation>
+                    <actions>
+                        <synchronize id="10"/>
+                    </actions>
+                </reaction>
+                <reaction id="48">
+                    <name>sync-deleted-inactiveFocus</name>
+                    <situation>deleted</situation>
+                    <actions>
+                        <inactivateFocus id="49"/>
+                    </actions>
+                </reaction>
+            </synchronization>
+        </objectType>
+    </schemaHandling>
+    <capabilities>
+        <configured xmlns:cap="http://midpoint.evolveum.com/xml/ns/public/resource/capabilities-3">
+            <cap:delete>
+                <cap:enabled>false</cap:enabled>
+            </cap:delete>
+        </configured>
+    </capabilities>
+</resource>

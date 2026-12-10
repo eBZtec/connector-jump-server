@@ -1,0 +1,33 @@
+<archetype xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+           xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+           xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+           xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+           xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="a9d825d4-3ef5-4c03-be89-b9c0129e5207">
+
+    <name>Jump Server User</name>
+    <assignment id="1">
+        <activation/>
+        <assignmentRelation id="5">
+            <holderType>c:UserType</holderType>
+        </assignmentRelation>
+    </assignment>
+    <activation/>
+    <inducement id="11">
+        <targetRef oid="9d429e09-8150-40e9-822b-f4e756ce1562" relation="org:default" type="c:RoleType"/>
+    </inducement>
+    <archetypePolicy>
+        <display>
+            <label>Jump Server User</label>
+            <singularLabel>Jump Server User</singularLabel>
+            <pluralLabel>Jump Server Users</pluralLabel>
+            <icon>
+                <cssClass>fa-regular fa-user</cssClass>
+                <color>#335c81</color>
+            </icon>
+        </display>
+    </archetypePolicy>
+    <superArchetypeRef oid="00000000-0000-0000-0000-000000000702" relation="org:default" type="c:ArchetypeType"/>
+</archetype>
