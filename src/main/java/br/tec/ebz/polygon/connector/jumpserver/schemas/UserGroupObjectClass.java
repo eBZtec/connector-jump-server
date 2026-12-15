@@ -38,7 +38,8 @@ public class UserGroupObjectClass extends GenericObjectClassInfo {
                         UserGroupSchema.USERS,
                         String.class,
                         AttributeInfo.Subtypes.STRING_JSON,
-                        null
+                        null,
+                        AttributeInfo.Flags.MULTIVALUED
                 )
         );
 
@@ -47,7 +48,8 @@ public class UserGroupObjectClass extends GenericObjectClassInfo {
                         UserGroupSchema.LABELS,
                         String.class,
                         AttributeInfo.Subtypes.STRING_JSON,
-                        null
+                        null,
+                        AttributeInfo.Flags.MULTIVALUED
                 )
         );
 

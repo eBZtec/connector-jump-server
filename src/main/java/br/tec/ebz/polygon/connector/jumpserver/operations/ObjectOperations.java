@@ -89,9 +89,13 @@ public abstract class ObjectOperations {
 
             if (valuesToReplace != null) {
                 attrsToReplace.add(AttributeBuilder.build(delta.getName(), valuesToReplace));
-            } else if (valuesToRemove != null) {
+            }
+
+            if (valuesToRemove != null) {
                 attrsToRemove.add(AttributeBuilder.build(delta.getName(), valuesToRemove));
-            } else if (valuesToAdd != null) {
+            }
+
+            if (valuesToAdd != null) {
                 attrsToAdd.add(AttributeBuilder.build(delta.getName(), valuesToAdd));
             }
         });
@@ -106,29 +110,6 @@ public abstract class ObjectOperations {
                     processedAttrs.remove(oldAttr);
                 }
                 processedAttrs.add(newAttr);
-            });
-        }
-
-        if (!attrsToAdd.isEmpty()) {
-            attrsToAdd.forEach(newAttr -> {
-
-                Attribute oldAttr = AttributeUtil.find(newAttr.getName(), processedAttrs);
-
-                if (oldAttr != null) {
-                    List<Object> values = new ArrayList<>();
-
-                    if (oldAttr.getValue() != null) {
-
-                        values.addAll(oldAttr.getValue());
-                    }
-
-                    values.addAll(newAttr.getValue());
-                    processedAttrs.remove(oldAttr);
-                    processedAttrs.add(AttributeBuilder.build(oldAttr.getName(), values));
-                } else {
-
-                    processedAttrs.add(newAttr);
-                }
             });
         }
 
@@ -156,6 +137,31 @@ public abstract class ObjectOperations {
                 }
             });
         }
+
+        if (!attrsToAdd.isEmpty()) {
+            attrsToAdd.forEach(newAttr -> {
+
+                Attribute oldAttr = AttributeUtil.find(newAttr.getName(), processedAttrs);
+
+                if (oldAttr != null) {
+                    List<Object> values = new ArrayList<>();
+
+                    if (oldAttr.getValue() != null) {
+
+                        values.addAll(oldAttr.getValue());
+                    }
+
+                    values.addAll(newAttr.getValue());
+                    processedAttrs.remove(oldAttr);
+                    processedAttrs.add(AttributeBuilder.build(oldAttr.getName(), values));
+                } else {
+
+                    processedAttrs.add(newAttr);
+                }
+            });
+        }
+
+
 
         return processedAttrs;
     }
@@ -206,6 +212,11 @@ public abstract class ObjectOperations {
             Iterator<String> fieldNames = criteria.fieldNames();
             while (fieldNames.hasNext()) {
                 String key = fieldNames.next();
+
+                if (!key.equals("id")) {
+                    continue;
+                }
+
                 JsonNode expected = criteria.get(key);
                 JsonNode actual = itemNode.get(key);
 

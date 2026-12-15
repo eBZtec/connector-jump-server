@@ -32,9 +32,14 @@ public class UserUpdateOpTest extends BaseTestConnection {
     private Uid createRandomUser(ConnectorFacade facade) {
         Set<Attribute> attributes = new HashSet<>();
 
+        String group = "{\"id\": \""+ GROUP_ID +"\"}";
+        List<String> groupsToAdd = new ArrayList<>();
+        groupsToAdd.add(group);
+
         attributes.add(AttributeBuilder.build(Name.NAME, username));
         attributes.add(AttributeBuilder.build(UserSchema.NAME, name));
         attributes.add(AttributeBuilder.build(UserSchema.EMAIL, email));
+        attributes.add(AttributeBuilder.build(UserSchema.GROUPS, groupsToAdd));
         attributes.add(AttributeBuilder.build(UserSchema.IS_ACTIVE, true));
         attributes.add(AttributeBuilder.build(OperationalAttributes.PASSWORD_NAME, USER_PASSWORD));
 
@@ -146,6 +151,53 @@ public class UserUpdateOpTest extends BaseTestConnection {
         List<Object> updatedGroups = userFound.getAttributeByName(UserSchema.GROUPS).getValue();
 
         AssertJUnit.assertTrue(updatedGroups.isEmpty());
+
+        facade.delete(UserOperations.OBJECT_CLASS, uid, null);
+    }
+
+    @Test(groups = "UpdateUserTest", priority = 4)
+    public void shouldAddANewGroupAndAfterThatRemoveTheSameGroupTest2() {
+        Boolean containsGroup = false;
+        final Set<AttributeDelta> deltas = new HashSet<>();
+
+        String groupToAdd = "{\"id\":\"48343ddd-0c3c-4840-a462-deeb1a9c97d7\",\"name\":\"ldap - admins\"}";
+        String groupToRemove = "{\"id\":\"51b0a172-a6f3-4d81-a27e-0368e6dfdf9c\",\"name\":\"midpoint-admins\"}";
+
+        List<String> groupsToAdd = new ArrayList<>();
+        groupsToAdd.add(groupToAdd);
+
+        List<String> groupsToRemove = new ArrayList<>();
+        groupsToRemove.add(groupToRemove);
+
+        ConnectorFacade facade = getTestConnection();
+
+        AttributeDeltaBuilder builder = new AttributeDeltaBuilder();
+        builder.setName(UserSchema.GROUPS);
+        builder.addValueToAdd(groupsToAdd);
+        builder.addValueToRemove(groupsToRemove);
+
+        deltas.add(builder.build());
+
+        Uid uid = createRandomUser(facade);
+
+        facade.updateDelta(UserOperations.OBJECT_CLASS, uid, deltas, null);
+
+        ConnectorObject userFound = searchByUid(facade, uid);
+        List<Object> updatedGroups = userFound.getAttributeByName(UserSchema.GROUPS).getValue();
+
+        AssertJUnit.assertEquals(1, updatedGroups.size());
+
+        for (Object groups: updatedGroups) {
+            String groupName = (String) groups;
+
+            if (groupName.contains("ldap - admins")) {
+                containsGroup = true;
+                break;
+            }
+
+        }
+
+        AssertJUnit.assertTrue(containsGroup);
 
         facade.delete(UserOperations.OBJECT_CLASS, uid, null);
     }
