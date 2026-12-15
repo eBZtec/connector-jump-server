@@ -1,0 +1,63 @@
+<archetype xmlns="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:c="http://midpoint.evolveum.com/xml/ns/public/common/common-3"
+           xmlns:icfs="http://midpoint.evolveum.com/xml/ns/public/connector/icf-1/resource-schema-3"
+           xmlns:org="http://midpoint.evolveum.com/xml/ns/public/common/org-3"
+           xmlns:q="http://prism.evolveum.com/xml/ns/public/query-3"
+           xmlns:ri="http://midpoint.evolveum.com/xml/ns/public/resource/instance-3"
+           xmlns:t="http://prism.evolveum.com/xml/ns/public/types-3"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" oid="c3c4f2a5-0410-40dc-9762-0264c84bcd63">
+    <name>Jump Server Group</name>
+    <assignment id="1">
+
+        <activation/>
+        <assignmentRelation id="5">
+            <holderType>c:RoleType</holderType>
+        </assignmentRelation>
+    </assignment>
+    <activation/>
+    <inducement id="6">
+        <construction>
+            <strength>weak</strength>
+            <resourceRef oid="846eb8a6-3f39-466d-affc-f7b89acab369" relation="org:default" type="c:ResourceType"/>
+            <kind>account</kind>
+            <intent>default</intent>
+            <attribute id="10">
+                <ref>ri:groups</ref>
+                <outbound>
+                    <strength>normal</strength>
+                    <source>
+                        <path>$immediateRole/identifier</path>
+                    </source>
+                    <source>
+                        <path>$immediateRole/displayName</path>
+                    </source>
+                    <expression>
+                        <script>
+                            <code>
+                                if (identifier) {
+                                return "{\"id\":\"${identifier}\",\"name\":\"${displayName}\"}"
+                                } else {
+                                return null
+                                }
+                            </code>
+                        </script>
+                    </expression>
+                </outbound>
+            </attribute>
+        </construction>
+        <order>2</order>
+        <focusType>c:UserType</focusType>
+    </inducement>
+    <archetypePolicy>
+        <display>
+            <label>Jump Server Group</label>
+            <singularLabel>Jump Server Group</singularLabel>
+            <pluralLabel>Jump Server Groups</pluralLabel>
+            <icon>
+                <cssClass>fa-solid fa-user-group</cssClass>
+                <color>#335c81</color>
+            </icon>
+        </display>
+    </archetypePolicy>
+    <superArchetypeRef oid="00000000-0000-0000-0000-000000000328" relation="org:default" type="c:ArchetypeType"/>
+</archetype>

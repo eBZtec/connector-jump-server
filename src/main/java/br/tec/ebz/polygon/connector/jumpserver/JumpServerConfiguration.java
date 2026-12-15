@@ -33,6 +33,7 @@ public class JumpServerConfiguration extends AbstractConfiguration {
     private GuardedString password;
     private Boolean isTrustAllCertificates = false;
     private Boolean isDisableCNCheck = true;
+    private Integer limit = 100;
 
     @ConfigurationProperty(
             displayMessageKey = "jumpserver.config.baseUrl",
@@ -103,23 +104,38 @@ public class JumpServerConfiguration extends AbstractConfiguration {
         isDisableCNCheck = disableCNCheck;
     }
 
+    @ConfigurationProperty(
+            displayMessageKey = "jumpserver.config.limit",
+            helpMessageKey = "jumpserver.config.limit.help",
+            order = 6
+    )
+    public Integer getLimit() {
+        return limit;
+    }
+
+    public void setLimit(Integer limit) {
+        this.limit = limit;
+    }
+
     @Override
     public void validate() {
         String errorMessage = null;
 
         if (baseUrl == null || baseUrl.isBlank()) {
-            errorMessage = "Base URL é um campo obrigatório";
+            errorMessage = "\"Base URL\" is a required field";
         } else {
             try {
                 new URL(baseUrl).toURI();
             } catch (Exception e) {
-                errorMessage = "Informe uma URL válida no campo \"Base URL\"";
+                errorMessage = "\"Base URL\" is not a valid URL";
             }
         }
 
-        if (username == null || username.isBlank()) errorMessage = "Campo username é obrigatório.";
+        if (username == null || username.isBlank()) errorMessage = "\"Username\" is a required field";
 
-        if (password == null) errorMessage = "Campo da senha é obrigatório.";
+        if (password == null) errorMessage = "\"Password\" is a required field";
+
+        if (limit < 1 || limit > 5000) errorMessage = "Limit per page must have been greater than 1 and less than 5000.";
 
         if (errorMessage != null) throw new ConfigurationException(errorMessage);
     }

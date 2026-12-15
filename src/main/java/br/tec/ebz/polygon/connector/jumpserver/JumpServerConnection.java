@@ -17,24 +17,57 @@
 package br.tec.ebz.polygon.connector.jumpserver;
 
 import br.tec.ebz.polygon.connector.jumpserver.api.connection.APIConnection;
+import br.tec.ebz.polygon.connector.jumpserver.api.services.GroupsService;
+import br.tec.ebz.polygon.connector.jumpserver.api.services.OrgsService;
+import br.tec.ebz.polygon.connector.jumpserver.api.services.UsersService;
 import org.identityconnectors.common.logging.Log;
-
-import java.net.MalformedURLException;
 
 public class JumpServerConnection extends APIConnection {
 
     private static final Log LOG = Log.getLog(JumpServerConnection.class);
 
+    private static final Class<UsersService> USERS_SERVICE_CLASS = UsersService.class;
+    private static final Class<GroupsService> GROUPS_SERVICE_CLASS = GroupsService.class;
+    private static final Class<OrgsService> ORGS_SERVICE_CLASS = OrgsService.class;
 
-    public JumpServerConnection(JumpServerConfiguration configuration) throws MalformedURLException {
+    private UsersService usersService;
+    private GroupsService groupsService;
+    private OrgsService orgsService;
+
+    public JumpServerConnection(JumpServerConfiguration configuration) {
         super(configuration);
     }
 
-    public void setupServices() {
-        LOG.ok("Initializing connector services...");
+    public void init() {
+        fetchToken();
+        setupServices();
+    }
+
+    private void setupServices() {
+        LOG.info("Initializing Jump Server services...");
+
+        usersService = setupClient(USERS_SERVICE_CLASS);
+        groupsService = setupClient(GROUPS_SERVICE_CLASS);
+        orgsService = setupClient(ORGS_SERVICE_CLASS);
+
+        LOG.ok("Jump Server services initialized.");
+    }
+
+    public UsersService getUsersService() {
+        return usersService;
+    }
+
+    public GroupsService getGroupsService() {
+        return groupsService;
+    }
+
+    public OrgsService getOrgsService() {
+        return orgsService;
     }
 
     public void dispose() {
+        usersService = null;
+        groupsService = null;
         LOG.ok("Connector disposed successfully");
     }
 }
